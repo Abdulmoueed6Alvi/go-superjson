@@ -1,0 +1,9 @@
+{
+  "name": "go-superjson-compat-tests",
+  "private": true,
+  "description": "Runs superjson (JavaScript) for the cross-language tests.",
+  "type": "module",
+  "dependencies": {
+    "superjson": "2.2.7"
+  }
+}
