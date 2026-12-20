@@ -1,0 +1,4 @@
+testdata/js/node_modules/
+testdata/js/package-lock.json
+*.test
+*.out
