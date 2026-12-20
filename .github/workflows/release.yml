@@ -1,0 +1,41 @@
+# Go modules have no upload step: a version is a git tag. Publish a GitHub
+# release with a new tag like v0.1.0; this workflow then runs the tests and asks
+# the Go module proxy to fetch the new version, so `go get` and pkg.go.dev see
+# it right away.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install superjson for the cross-language tests
+        working-directory: testdata/js
+        run: npm install --no-audit --no-fund
+      - name: Test
+        env:
+          SUPERJSON_REQUIRE_JS: "1"
+        run: go test -race -count=1 ./...
+      - name: Publish to the Go module proxy
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOFLAGS: -mod=mod
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          cd "$(mktemp -d)"
+          go mod init example.com/fetch
+          go get "github.com/${GITHUB_REPOSITORY}@${TAG}"
